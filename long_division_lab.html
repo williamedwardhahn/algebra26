@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Long Division Lab</title>
+
+<style>
+  :root{
+    --bg:#f7f8fb;
+    --card:#ffffff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#d1d5db;
+
+    --divisor:#7c3aed;
+    --active:#f59e0b;
+    --quotient:#16a34a;
+    --product:#2563eb;
+    --remainder:#dc2626;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+  }
+
+  .blob{display:none}
+
+  .wrap{
+    width:min(1120px,94vw);
+    margin:0 auto;
+    padding:28px 0 44px;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    margin-bottom:20px;
+  }
+
+  .brand h1{
+    margin:0;
+    font-size:clamp(2rem,4vw,3rem);
+    line-height:1;
+    letter-spacing:-.03em;
+    color:var(--ink);
+  }
+
+  .brand p{
+    margin:.55rem 0 0;
+    color:var(--muted);
+    font-weight:650;
+  }
+
+  .badge{
+    padding:9px 13px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #e5e7eb;
+    color:var(--muted);
+    font-weight:800;
+    white-space:nowrap;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid #e5e7eb;
+    border-radius:20px;
+    box-shadow:0 8px 28px rgba(15,23,42,.06);
+  }
+
+  .controls{
+    padding:20px;
+    position:sticky;
+    top:16px;
+  }
+
+  .controls h2,.stage h2{
+    margin:0 0 14px;
+    font-size:1.05rem;
+  }
+
+  label{
+    display:block;
+    font-weight:800;
+    font-size:.88rem;
+    margin:14px 0 6px;
+    color:#374151;
+  }
+
+  .inputs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  input{
+    width:100%;
+    border:1px solid #d1d5db;
+    background:#fff;
+    color:var(--ink);
+    border-radius:12px;
+    padding:11px 12px;
+    font-size:1rem;
+    font-weight:800;
+    outline:none;
+  }
+
+  input:focus{
+    border-color:#9ca3af;
+    box-shadow:0 0 0 3px #f3f4f6;
+  }
+
+  button{
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    padding:11px 13px;
+    font:inherit;
+    font-weight:800;
+    cursor:pointer;
+    background:#fff;
+    color:#374151;
+  }
+
+  button:hover{background:#f9fafb}
+
+  .primary{
+    width:100%;
+    margin-top:12px;
+    background:#111827;
+    color:white;
+    border-color:#111827;
+  }
+
+  .primary:hover{background:#1f2937}
+
+  .secondary{
+    background:#fff;
+    color:#374151;
+  }
+
+  .button-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:10px;
+  }
+
+  .preset-title{
+    margin-top:18px;
+    font-size:.78rem;
+    font-weight:850;
+    color:#6b7280;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  .presets{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:8px;
+  }
+
+  .preset{
+    padding:8px 10px;
+    background:#fff;
+    border:1px solid #d1d5db;
+    color:#374151;
+  }
+
+  .tip{
+    margin-top:18px;
+    background:#fafafa;
+    border:1px solid #e5e7eb;
+    padding:14px;
+    border-radius:14px;
+    font-size:.9rem;
+    color:#4b5563;
+    font-weight:650;
+    line-height:1.45;
+  }
+
+  .stage{
+    padding:20px;
+    min-height:600px;
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+
+  .status{
+    background:#f9fafb;
+    color:#6b7280;
+    padding:8px 11px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:.85rem;
+    border:1px solid #e5e7eb;
+  }
+
+  .division-wrap{
+    display:grid;
+    place-items:center;
+    min-height:270px;
+    padding:18px;
+    background:#fff;
+    border-radius:16px;
+    border:1px solid #e5e7eb;
+    overflow:auto;
+  }
+
+  .division{
+    display:grid;
+    grid-template-columns:auto auto;
+    grid-template-rows:auto auto;
+    align-items:start;
+    justify-content:center;
+    font-family:"Courier New", monospace;
+    font-weight:900;
+    font-size:clamp(2rem,5vw,4rem);
+    line-height:1.1;
+    color:var(--ink);
+  }
+
+  .quotient{
+    grid-column:2;
+    grid-row:1;
+    min-height:1.2em;
+    padding:0 12px 3px;
+    border-bottom:5px solid #111827;
+    letter-spacing:.08em;
+  }
+
+  .divisor{
+    grid-column:1;
+    grid-row:2;
+    padding:8px 10px 0 0;
+    color:var(--divisor);
+  }
+
+  .dividend{
+    grid-column:2;
+    grid-row:2;
+    padding:8px 12px 0;
+    border-left:5px solid #111827;
+    position:relative;
+    letter-spacing:.08em;
+  }
+
+  .digit{
+    display:inline-block;
+    min-width:.72em;
+    text-align:center;
+    border-radius:8px;
+    transition:.2s;
+    color:var(--ink);
+  }
+
+  .digit.active{
+    color:var(--active);
+    transform:translateY(-2px);
+  }
+
+  .digit.done{
+    color:#9ca3af;
+  }
+
+  .q-digit{
+    display:inline-block;
+    min-width:.72em;
+    text-align:center;
+    opacity:.15;
+    color:var(--quotient);
+    transition:.2s;
+  }
+
+  .q-digit.show{
+    opacity:1;
+    transform:none;
+  }
+
+  .work{
+    margin-top:14px;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .step-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    padding:13px;
+    min-height:104px;
+    opacity:.55;
+  }
+
+  .step-card.active{
+    opacity:1;
+    border-color:#9ca3af;
+  }
+
+  .step-card.complete{
+    opacity:1;
+  }
+
+  .step-card .num{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    border:1px solid #d1d5db;
+    color:#374151;
+    font-weight:900;
+    margin-bottom:8px;
+    background:#fff;
+  }
+
+  .step-card strong{
+    display:block;
+    margin-bottom:4px;
+    color:#1f2937;
+  }
+
+  .step-card small{
+    color:#6b7280;
+    font-weight:600;
+    line-height:1.35;
+  }
+
+  .explain{
+    margin-top:14px;
+    min-height:105px;
+    border-radius:16px;
+    padding:16px;
+    background:#fff;
+    border:1px solid #e5e7eb;
+  }
+
+  .explain::after{display:none}
+
+  .explain .eyebrow{
+    color:#6b7280;
+    font-size:.72rem;
+    font-weight:850;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    margin-bottom:5px;
+  }
+
+  .explain .main{
+    font-size:1.06rem;
+    font-weight:750;
+    line-height:1.45;
+    color:#374151;
+  }
+
+  .explain .math{
+    display:inline-block;
+    margin-top:8px;
+    padding:5px 8px;
+    background:#f9fafb;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    color:#111827;
+    font-family:"Courier New", monospace;
+    font-weight:900;
+  }
+
+  .math .num-divisor{color:var(--divisor)}
+  .math .num-active{color:var(--active)}
+  .math .num-quotient{color:var(--quotient)}
+  .math .num-product{color:var(--product)}
+  .math .num-remainder{color:var(--remainder)}
+
+  .progress{
+    height:8px;
+    background:#e5e7eb;
+    border-radius:999px;
+    overflow:hidden;
+    margin-top:14px;
+  }
+
+  .bar{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:#4b5563;
+    transition:.35s width;
+  }
+
+  .celebrate{animation:none}
+  .confetti{display:none}
+
+  .error{
+    color:#991b1b;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    border-radius:12px;
+    padding:10px 12px;
+    font-weight:750;
+    margin-top:10px;
+    display:none;
+  }
+
+  footer{
+    margin-top:18px;
+    text-align:center;
+    color:#9ca3af;
+    font-size:.84rem;
+    font-weight:600;
+  }
+
+  @media(max-width:850px){
+    .grid{grid-template-columns:1fr}
+    .controls{position:static}
+    .work{grid-template-columns:1fr 1fr}
+  }
+
+  @media(max-width:520px){
+    header{align-items:flex-start;flex-direction:column}
+    .work{grid-template-columns:1fr}
+    .stage,.controls{padding:15px}
+    .division-wrap{min-height:230px;padding:10px}
+  }
+</style>
+
+</head>
+<body>
+<div class="blob one"></div>
+<div class="blob two"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Long Division Lab</h1>
+      <p>Divide → Multiply → Subtract → Bring down</p>
+    </div>
+    <div class="badge">Animated Math ✦</div>
+  </header>
+
+  <main class="grid">
+    <section class="card controls">
+      <h2>Choose a problem</h2>
+
+      <div class="inputs">
+        <div>
+          <label for="dividendInput">Dividend</label>
+          <input id="dividendInput" type="number" min="1" max="99999" value="1568" />
+        </div>
+        <div>
+          <label for="divisorInput">Divisor</label>
+          <input id="divisorInput" type="number" min="1" max="99" value="14" />
+        </div>
+      </div>
+
+      <button class="primary" id="buildBtn">Build Problem</button>
+
+      <div class="button-row">
+        <button class="secondary" id="prevBtn">← Previous</button>
+        <button class="secondary" id="nextBtn">Next →</button>
+      </div>
+
+      <button class="primary" id="autoBtn">▶ Auto Play</button>
+
+      <div id="error" class="error"></div>
+
+      <div class="preset-title">Try an example</div>
+      <div class="presets">
+        <button class="preset" data-a="864" data-b="8">864 ÷ 8</button>
+        <button class="preset" data-a="1568" data-b="14">1568 ÷ 14</button>
+        <button class="preset" data-a="2457" data-b="9">2457 ÷ 9</button>
+        <button class="preset" data-a="7392" data-b="24">7392 ÷ 24</button>
+      </div>
+
+      <div class="tip">
+        <strong>Memory trick:</strong><br>
+        <b>D</b>ivide, <b>M</b>ultiply, <b>S</b>ubtract, <b>B</b>ring down.
+        Repeat until there are no digits left.
+      </div>
+    </section>
+
+    <section class="card stage" id="stage">
+      <div class="topbar">
+        <h2>Watch the algorithm</h2>
+        <div class="status" id="status">Step 1 of 1</div>
+      </div>
+
+      <div class="division-wrap">
+        <div class="division">
+          <div class="quotient" id="quotient"></div>
+          <div class="divisor" id="divisor"></div>
+          <div class="dividend" id="dividend"></div>
+        </div>
+      </div>
+
+      <div class="work">
+        <div class="step-card" data-kind="divide">
+          <div class="num">1</div>
+          <strong>Divide</strong>
+          <small>Ask how many times the divisor fits.</small>
+        </div>
+        <div class="step-card" data-kind="multiply">
+          <div class="num">2</div>
+          <strong>Multiply</strong>
+          <small>Multiply the quotient digit by the divisor.</small>
+        </div>
+        <div class="step-card" data-kind="subtract">
+          <div class="num">3</div>
+          <strong>Subtract</strong>
+          <small>Subtract to find what remains.</small>
+        </div>
+        <div class="step-card" data-kind="bring">
+          <div class="num">4</div>
+          <strong>Bring Down</strong>
+          <small>Bring down the next dividend digit.</small>
+        </div>
+      </div>
+
+      <div class="explain" id="explain">
+        <div class="eyebrow">Current move</div>
+        <div class="main" id="explainMain"></div>
+        <div class="math" id="explainMath"></div>
+      </div>
+
+      <div class="progress"><div class="bar" id="bar"></div></div>
+    </section>
+  </main>
+
+  <footer>Use Previous / Next to move one step at a time, or Auto Play to watch the full solution.</footer>
+</div>
+
+<script>
+const dividendInput = document.getElementById('dividendInput');
+const divisorInput = document.getElementById('divisorInput');
+const buildBtn = document.getElementById('buildBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const autoBtn = document.getElementById('autoBtn');
+const divisorEl = document.getElementById('divisor');
+const dividendEl = document.getElementById('dividend');
+const quotientEl = document.getElementById('quotient');
+const statusEl = document.getElementById('status');
+const explainMain = document.getElementById('explainMain');
+const explainMath = document.getElementById('explainMath');
+const bar = document.getElementById('bar');
+const stage = document.getElementById('stage');
+const errorEl = document.getElementById('error');
+
+let problem = null;
+let steps = [];
+let stepIndex = 0;
+let autoTimer = null;
+
+function validate(a,b){
+  if(!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < 1){
+    return 'Please enter positive whole numbers.';
+  }
+  if(a > 99999 || b > 99){
+    return 'Keep the dividend ≤ 99,999 and divisor ≤ 99.';
+  }
+  if(b > a){
+    return 'For this lesson, use a divisor smaller than or equal to the dividend.';
+  }
+  return '';
+}
+
+function buildLongDivision(a,b){
+  const digits = String(a).split('').map(Number);
+  const quotientDigits = [];
+  const events = [];
+  let current = 0;
+  let started = false;
+
+  for(let i=0;i<digits.length;i++){
+    current = current * 10 + digits[i];
+
+    if(current < b && !started){
+      events.push({
+        kind:'bring',
+        digitIndex:i,
+        current,
+        text:`${current} is smaller than ${b}, so we need another digit.`,
+        math:`Bring down ${i < digits.length-1 ? digits[i+1] : 'the next digit'}`
+      });
+      continue;
+    }
+
+    started = true;
+    const q = Math.floor(current / b);
+    const product = q * b;
+    const remainder = current - product;
+    quotientDigits.push({digit:q, dividendIndex:i});
+
+    events.push({
+      kind:'divide',
+      digitIndex:i,
+      qIndex:quotientDigits.length-1,
+      current,
+      q,
+      product,
+      remainder,
+      text:`How many times does ${b} fit into ${current}? It fits ${q} time${q===1?'':'s'}.`,
+      math:`${current} ÷ ${b} = ${q} remainder ${remainder}`
+    });
+
+    events.push({
+      kind:'multiply',
+      digitIndex:i,
+      qIndex:quotientDigits.length-1,
+      current,
+      q,
+      product,
+      remainder,
+      text:`Multiply the new quotient digit ${q} by ${b}.`,
+      math:`${q} × ${b} = ${product}`
+    });
+
+    events.push({
+      kind:'subtract',
+      digitIndex:i,
+      qIndex:quotientDigits.length-1,
+      current,
+      q,
+      product,
+      remainder,
+      text:`Subtract ${product} from ${current}.`,
+      math:`${current} − ${product} = ${remainder}`
+    });
+
+    current = remainder;
+
+    if(i < digits.length - 1){
+      const nextCurrent = current * 10 + digits[i+1];
+      events.push({
+        kind:'bring',
+        digitIndex:i+1,
+        qIndex:quotientDigits.length-1,
+        current:nextCurrent,
+        remainder,
+        nextDigit:digits[i+1],
+        text:`Bring down the next digit, ${digits[i+1]}, beside the remainder ${remainder}.`,
+        math:`${remainder} → ${nextCurrent}`
+      });
+    }
+  }
+
+  const quotient = Math.floor(a/b);
+  const remainder = a % b;
+
+  events.push({
+    kind:'done',
+    digitIndex:digits.length-1,
+    text:`Finished! The quotient is ${quotient}${remainder ? ` with remainder ${remainder}` : ''}.`,
+    math: remainder ? `${a} ÷ ${b} = ${quotient} R${remainder}` : `${a} ÷ ${b} = ${quotient}`
+  });
+
+  return {a,b,digits,quotientDigits,quotient,remainder,events};
+}
+
+function stopAuto(){
+  if(autoTimer){
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+  autoBtn.textContent = '▶ Auto Play';
+}
+
+function build(){
+  stopAuto();
+  const a = Number(dividendInput.value);
+  const b = Number(divisorInput.value);
+  const err = validate(a,b);
+
+  if(err){
+    errorEl.textContent = err;
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  errorEl.style.display = 'none';
+  problem = buildLongDivision(a,b);
+  steps = problem.events;
+  stepIndex = 0;
+  renderStructure();
+  renderStep();
+}
+
+function renderStructure(){
+  divisorEl.textContent = problem.b;
+
+  dividendEl.innerHTML = problem.digits.map((d,i)=>
+    `<span class="digit" data-i="${i}">${d}</span>`
+  ).join('');
+
+  quotientEl.innerHTML = problem.quotientDigits.map((obj,i)=>
+    `<span class="q-digit" data-q="${i}" data-at="${obj.dividendIndex}">${obj.digit}</span>`
+  ).join('');
+}
+
+function renderStep(){
+  if(!problem) return;
+
+  const s = steps[stepIndex];
+  const total = steps.length;
+  statusEl.textContent = `Step ${stepIndex+1} of ${total}`;
+  bar.style.width = `${((stepIndex+1)/total)*100}%`;
+
+  document.querySelectorAll('.digit').forEach(el=>{
+    el.classList.remove('active','done');
+    const i = Number(el.dataset.i);
+    if(i < s.digitIndex) el.classList.add('done');
+    if(i === s.digitIndex) el.classList.add('active');
+  });
+
+  document.querySelectorAll('.q-digit').forEach(el=>{
+    const qIndex = Number(el.dataset.q);
+    el.classList.toggle('show', s.kind === 'done' || qIndex <= (s.qIndex ?? -1));
+  });
+
+  document.querySelectorAll('.step-card').forEach(card=>{
+    card.classList.remove('active','complete');
+    const order = ['divide','multiply','subtract','bring'];
+    const currentOrder = order.indexOf(s.kind);
+    const thisOrder = order.indexOf(card.dataset.kind);
+
+    if(s.kind === 'done'){
+      card.classList.add('complete');
+    }else if(card.dataset.kind === s.kind){
+      card.classList.add('active');
+    }else if(thisOrder >= 0 && currentOrder >= 0 && thisOrder < currentOrder){
+      card.classList.add('complete');
+    }
+  });
+
+  explainMain.textContent = s.text;
+  
+  if(s.kind === 'divide'){
+    explainMath.innerHTML =
+      `<span class="num-active">${s.current}</span> ÷ ` +
+      `<span class="num-divisor">${problem.b}</span> = ` +
+      `<span class="num-quotient">${s.q}</span>` +
+      ` remainder <span class="num-remainder">${s.remainder}</span>`;
+  }else if(s.kind === 'multiply'){
+    explainMath.innerHTML =
+      `<span class="num-quotient">${s.q}</span> × ` +
+      `<span class="num-divisor">${problem.b}</span> = ` +
+      `<span class="num-product">${s.product}</span>`;
+  }else if(s.kind === 'subtract'){
+    explainMath.innerHTML =
+      `<span class="num-active">${s.current}</span> − ` +
+      `<span class="num-product">${s.product}</span> = ` +
+      `<span class="num-remainder">${s.remainder}</span>`;
+  }else if(s.kind === 'bring'){
+    if(typeof s.nextDigit !== 'undefined'){
+      explainMath.innerHTML =
+        `<span class="num-remainder">${s.remainder}</span> → ` +
+        `<span class="num-active">${s.current}</span>`;
+    }else{
+      explainMath.innerHTML = `<span class="num-active">${s.current}</span>`;
+    }
+  }else{
+    explainMath.innerHTML =
+      `<span class="num-active">${problem.a}</span> ÷ ` +
+      `<span class="num-divisor">${problem.b}</span> = ` +
+      `<span class="num-quotient">${problem.quotient}</span>` +
+      (problem.remainder
+        ? ` R<span class="num-remainder">${problem.remainder}</span>`
+        : ``);
+  }
+
+
+  if(s.kind === 'done'){
+    stage.classList.remove('celebrate');
+    void stage.offsetWidth;
+    stage.classList.add('celebrate');
+    launchConfetti();
+  }
+
+  prevBtn.disabled = stepIndex === 0;
+  nextBtn.disabled = stepIndex === steps.length-1;
+  prevBtn.style.opacity = prevBtn.disabled ? .45 : 1;
+  nextBtn.style.opacity = nextBtn.disabled ? .45 : 1;
+}
+
+function next(){
+  if(stepIndex < steps.length-1){
+    stepIndex++;
+    renderStep();
+  }else{
+    stopAuto();
+  }
+}
+
+function previous(){
+  stopAuto();
+  if(stepIndex > 0){
+    stepIndex--;
+    renderStep();
+  }
+}
+
+function toggleAuto(){
+  if(autoTimer){
+    stopAuto();
+    return;
+  }
+
+  if(stepIndex === steps.length-1){
+    stepIndex = 0;
+    renderStep();
+  }
+
+  autoBtn.textContent = '⏸ Pause';
+  autoTimer = setInterval(()=>{
+    if(stepIndex < steps.length-1){
+      stepIndex++;
+      renderStep();
+    }else{
+      stopAuto();
+    }
+  }, 1300);
+}
+
+function launchConfetti(){
+  const colors = ['#2563eb','#7c3aed','#db2777','#16a34a','#f59e0b','#06b6d4'];
+  for(let i=0;i<55;i++){
+    const c = document.createElement('div');
+    c.className='confetti';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random()*.45)+'s';
+    c.style.transform = `rotate(${Math.random()*180}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2100);
+  }
+}
+
+buildBtn.addEventListener('click',build);
+nextBtn.addEventListener('click',()=>{ stopAuto(); next(); });
+prevBtn.addEventListener('click',previous);
+autoBtn.addEventListener('click',toggleAuto);
+
+document.querySelectorAll('.preset').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    dividendInput.value = btn.dataset.a;
+    divisorInput.value = btn.dataset.b;
+    build();
+  });
+});
+
+[dividendInput,divisorInput].forEach(input=>{
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter') build();
+  });
+});
+
+build();
+</script>
+</body>
+</html>
